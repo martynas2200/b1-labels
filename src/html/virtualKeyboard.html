@@ -1,0 +1,36 @@
+<div class="modal-header">
+  <button type="button" class="close" ng-click="closeModal()" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body virtual-keyboard-body">
+  <div class="form-group">
+    <input type="text" class="form-control virtual-keyboard-input" ng-model="value"
+      placeholder="{{ placeholder }}" maxlength="{{ maxLength }}" style="pointer-events: none;" />
+  </div>
+  <div class="keyboard">
+    <button class="key btn" ng-click="key('7')">7</button>
+    <button class="key btn" ng-click="key('8')">8</button>
+    <button class="key btn" ng-click="key('9')">9</button>
+    <button class="key btn" ng-click="key('4')">4</button>
+    <button class="key btn" ng-click="key('5')">5</button>
+    <button class="key btn" ng-click="key('6')">6</button>
+    <button class="key btn" ng-click="key('1')">1</button>
+    <button class="key btn" ng-click="key('2')">2</button>
+    <button class="key btn" ng-click="key('3')">3</button>
+    <button class="key btn btn-grey" ng-click="key('c')" ng-if="!allowDecimal">C</button>
+    <button class="key btn" ng-click="key('.')" ng-if="allowDecimal">.</button>
+    <button class="key btn" ng-click="key('0')">0</button>
+    <button class="key btn btn-danger backspace" ng-click="key('d')">⌫</button>
+  </div>
+</div>
+
+<div class="modal-footer virtual-keyboard-footer">
+  <button type="button" class="btn btn-secondary" ng-click="cancel();closeModal()">
+    {{ 'cancel' | i18n }}
+  </button>
+  <button type="button" class="btn btn-primary" ng-click="confirm();closeModal()">
+    {{ 'confirm' | i18n }}
+  </button>
+</div>

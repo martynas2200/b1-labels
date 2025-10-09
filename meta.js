@@ -27,7 +27,7 @@ const defaultMetadata = {
   version: "1.0.0",
   description: "Generate labels for the selected items on the b1.lt website",
   author: "Martynas Miliauskas",
-  match: "https://www.b1.lt/*",
+  match: ["https://www.b1.lt/*", "https://site.pro/My-Accounting/*", "https://site.pro/lt/My-Accounting/*"],
   icon: "https://b1.lt/favicon.ico",
   connect: ["b1.lt", "raw.githubusercontent.com"],
   downloadURL: "https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/script.user.js",

@@ -2,10 +2,12 @@
 // @name              B1 Label Printing
 // @namespace         http://tampermonkey.net/
 // @homepage          https://github.com/martynas2200/b1-labels
-// @version           2.1.2
+// @version           2.1.3
 // @description       Standard label printing interface
 // @author            Martynas Miliauskas
 // @match             https://www.b1.lt/*
+// @match             https://site.pro/My-Accounting/*
+// @match             https://site.pro/lt/My-Accounting/*
 // @icon              https://b1.lt/favicon.ico
 // @connect           b1.lt
 // @connect           raw.githubusercontent.com
@@ -776,15 +778,118 @@
 </div> <div class="modal-footer"> <button type="button" class="btn btn-secondary" ng-click="closeModal()"> <i class="fa fa-times"></i>&nbsp;{{i18n('close')}}</button> <button type="button" class="btn btn-primary" ng-click="add()" ng-if="addButton"> <i class="fa fa-plus"></i>&nbsp;{{i18n('add')}}</button> <button type="button" class="btn btn-purple" ng-click="print()" "> <i class=" fa fa-print"></i>&nbsp;{{i18n('print')}}&nbsp;[{{ i18n('normal')}}]</button>
 </div>`; }
 
+    class VirtualKeyboard {
+        options;
+        scope;
+        i18nFunction;
+        constructor(options = {}, i18nFunction) {
+            this.i18nFunction = i18nFunction;
+            this.options = {
+                initialValue: '',
+                placeholder: '',
+                title: 'Enter Value',
+                maxLength: 10,
+                allowDecimal: true,
+                ...options,
+            };
+            this.scope = {
+                value: this.options.initialValue || '',
+                replaceInitialValue: this.options.initialValue !== undefined &&
+                    this.options.initialValue !== null,
+                visible: false,
+                title: this.options.title || 'Enter Value',
+                placeholder: this.options.placeholder || '',
+                key: this.handleKey.bind(this),
+                confirm: this.handleConfirm.bind(this),
+                cancel: this.handleCancel.bind(this),
+                hide: this.hide.bind(this),
+                i18n: this.i18nFunction,
+            };
+        }
+        getScope() {
+            return this.scope;
+        }
+        show() {
+            this.scope.visible = true;
+            this.scope.value = '';
+        }
+        hide() {
+            this.scope.visible = false;
+        }
+        handleKey(input) {
+            if (input === 'd') {
+                this.scope.value = this.scope.value.slice(0, -1);
+            }
+            else if (input === 'c') {
+                this.scope.value = '';
+            }
+            else if (input === '.') {
+                if (this.options.allowDecimal && !this.scope.value.includes('.')) {
+                    this.scope.value += input;
+                }
+            }
+            else if (/^\d$/.test(input)) {
+                if (this.scope.replaceInitialValue) {
+                    this.scope.value = input;
+                    this.scope.replaceInitialValue = false;
+                }
+                else if (!this.options.maxLength ||
+                    this.scope.value.length < this.options.maxLength) {
+                    this.scope.value += input;
+                }
+            }
+            if (this.options.onValueChange) {
+                this.options.onValueChange(this.scope.value);
+            }
+        }
+        handleConfirm() {
+            if (this.options.onConfirm) {
+                this.options.onConfirm(this.scope.value);
+            }
+            this.hide();
+        }
+        handleCancel() {
+            if (this.options.onCancel) {
+                this.options.onCancel();
+            }
+            this.hide();
+        }
+        setValue(value) {
+            this.scope.value = value;
+            if (this.options.onValueChange) {
+                this.options.onValueChange(this.scope.value);
+            }
+        }
+        getValue() {
+            return this.scope.value;
+        }
+        updateOptions(newOptions) {
+            this.options = { ...this.options, ...newOptions };
+            this.scope.title = this.options.title || 'Enter Value';
+            this.scope.placeholder = this.options.placeholder || '';
+        }
+    }
+
     class WeightLabelModal {
+        modalScope;
         modalService;
         notifier;
         controller;
-        modalScope;
+        virtualKeyboard;
         constructor(modalService, notifier, controller) {
             this.modalService = modalService;
             this.notifier = notifier;
             this.controller = controller;
+            this.virtualKeyboard = new VirtualKeyboard({
+                allowDecimal: true,
+                maxLength: 8,
+                onValueChange: (value) => {
+                    if (this.modalScope.item) {
+                        this.modalScope.item.weight = value;
+                        this.handleWeightChange();
+                    }
+                },
+            }, i18n);
             this.modalScope = {
                 item: null,
                 weight: '',
@@ -796,7 +901,7 @@
                 add: this.add.bind(this),
                 print: this.print.bind(this),
                 picker: this.showPicker.bind(this),
-                i18n: i18n
+                i18n: i18n,
             };
         }
         hideVirtualKeyboard() {
@@ -807,7 +912,9 @@
                 return;
             }
             if (input === 'd' && this.modalScope.item.weight) {
-                this.modalScope.item.weight = this.modalScope.item.weight.toString().slice(0, -1);
+                this.modalScope.item.weight = this.modalScope.item.weight
+                    .toString()
+                    .slice(0, -1);
             }
             else if (input === 'c') {
                 this.modalScope.item.weight = '';
@@ -844,7 +951,9 @@
                 this.notifier.error(i18n('missingWeight'));
                 return null;
             }
-            item.weight = item.measurementUnitCanBeWeighed ? this.gToKg(parseFloat(item.weight.toString())) : parseFloat(item.weight.toString());
+            item.weight = item.measurementUnitCanBeWeighed
+                ? this.gToKg(parseFloat(item.weight.toString()))
+                : parseFloat(item.weight.toString());
             if (item.weight > 9.999) {
                 this.notifier.error(i18n('maxWeight'));
                 return null;
@@ -875,8 +984,9 @@
             if (!this.modalScope.item) {
                 return;
             }
-            this.modalScope.item.totalPrice = calculateTotalPrice(this.modalScope.item.priceWithVat, this.modalScope.item.measurementUnitCanBeWeighed ?
-                this.gToKg(Number(this.modalScope.item.weight || 0)) : Number(this.modalScope.item.weight || 0));
+            this.modalScope.item.totalPrice = calculateTotalPrice(this.modalScope.item.priceWithVat, this.modalScope.item.measurementUnitCanBeWeighed
+                ? this.gToKg(Number(this.modalScope.item.weight || 0))
+                : Number(this.modalScope.item.weight || 0));
         }
         gToKg(weight) {
             return weight / 1000;

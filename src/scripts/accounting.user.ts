@@ -24,7 +24,7 @@ class AdminExtraFunctionality {
     void this.handleUrlChange(null, this.currentUrl)
     this.addStyles()
   }
-  
+
   private async handleUrlChange(previousUrl: string | null, currentUrl: string, tries: number = 0): Promise<void> {
     if (this.currentUrl != '/login' && !this.wereButtonsAdded) {
       this.wereButtonsAdded = this.addButton('Rodyti antkainius', this.listMarkup.bind(this)) && this.addButton('Peržiūrėti prekės judėjimą', this.goToItemMovement.bind(this))
@@ -283,7 +283,7 @@ class AdminExtraFunctionality {
     const controller = angular.element(dataRows).controller()
     if (controller.grid.data == null || controller.grid.data.length < 2) {
       // add button to the UI
-      this.addButton("Pirkimo įžvalgos", () => this.addInsightsBlock())
+      // this.addButton("Pirkimo įžvalgos", () => this.addInsightsBlock())
       this.notification.error('Nepakanka duomenų')
       return
     }

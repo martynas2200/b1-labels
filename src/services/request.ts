@@ -6,7 +6,7 @@ import { UINotification } from './notification'
 
 export class Request {
   items: Record<string, Item> = {}
-  baseUrl: string = 'https://www.b1.lt'
+  baseUrl: string = 'https://site.pro/lt/My-Accounting'
   path: string = '/reference-book/items/search'
   csrfToken: string
   headers: Record<string, string>
@@ -104,12 +104,18 @@ export class Request {
         [
           'YII_CSRF_TOKEN',
           'b1-device_id',
+          '__cookie_law__',
+          '__SITE_PRO_SERVER__',
+          'site_language',
+          'site_currency',
+          'sp_user_fp',
+          'SSO_REFRESH_TOKEN',
           'b1-session_id',
-          'b1-use-cookies',
-          'b1-wss_srv',
-          'b1-ref_url',
+          'isLoggedUser-v1',
+          'LoggedUserHash',
           'cf_clearance',
-          '_ga',
+          'PHPSESSID',
+          'SPDOMAIN',
         ].includes(name.trim())
       ) {
         this.headers.cookie =
@@ -189,7 +195,7 @@ export class Request {
         op: 'gt',
       },
 
-    }, 20)
+    }, 200)
     body.sort = { modifiedAt: 'desc' } // most recent changes first
     const response = await this.fetchData('POST', this.path, body)
     const recentlySearched = JSON.parse(localStorage.getItem('items') ?? '[]') as Item[]
@@ -234,6 +240,21 @@ export class Request {
       })
     }
     return response.data || []
+  }
+
+  async getAllItemsBatch(page: number = 1, pageSize: number = 100): Promise<{ data: Item[], hasMore: boolean }> {
+    const body = this.buildRequestBody({}, pageSize)
+    body.page = page
+    const response = await this.fetchData('POST', this.path, body)
+    
+    if (response && response.data) {
+      const hasMore = response.data.length === pageSize && page * pageSize < response.records
+      return {
+        data: response.data,
+        hasMore
+      }
+    }
+    return { data: [], hasMore: false }
   }
 
   async getItemMovements(itemId: string, dateFrom: string, warehouseId: string): Promise<any> {

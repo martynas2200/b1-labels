@@ -1,4 +1,5 @@
 @use 'variables' as vars;
+@import 'virtual-keyboard';
 
 body.label-print-interface {
   background-color: #eee;
@@ -175,8 +176,21 @@ body.label-print-interface {
         border: none;
       }
 
-      .btn-yellow {
-        grid-column: 3;
+     .btn-yellow {
+        grid-column: -1;
+      }
+
+      .last-row-btn {
+        display: none;
+      }
+
+      &:not(.inactive):last-child .last-row-btn {
+        display: block;
+        grid-row: 1 / span 2;
+        grid-row: 2;
+        display: flex;
+        gap: 5px;
+        grid-column: 2 / span 2;
       }
 
       &:not(.inactive):last-child {

@@ -25,9 +25,6 @@ export class MarkdownModal {
         <div class="modal-header">
           <h4 class="modal-title pull-left">${i18n('markdowns')}</h4>
           <div class="pull-right">
-            <button ng-click="goToURL()" class="btn btn-sm btn-purple" type="button">
-              <i class="fa fa-external-link"></i> ${i18n('weeklyReports')}
-            </button>
             <button ng-click="closeModal()" class="btn btn-sm btn-white" type="button">
               <i class="fa fa-times"></i> ${i18n('close')}
             </button>
@@ -63,14 +60,14 @@ export class MarkdownModal {
         tableData: this.tableData,
         noDataMessage: this.tableData.length ? '' : i18n('loading'),
         closeModal: () => this.modalService.modalInstance.close(),
-        goToURL: this.goToURL.bind(this),
         showSaleItems: this.showSaleItems.bind(this),
       },
     })
   }
 
   async loadData(): Promise<void> {
-    const sales = await this.request.getSales('nur')
+    const filter = await GM.getValue('markdowns.filter', 'nur')
+    const sales = await this.request.getSales(filter)
     if (!sales) {
       this.tableData = []
     } else {
@@ -140,12 +137,5 @@ export class MarkdownModal {
         closeModal: () => this.modalService.modalInstance.close(),
       },
     })
-  }
-
-  async goToURL(): Promise<void> {
-    const url = await GM.getValue('url', '')
-    if (url !== '') {
-      window.open(url, '_blank')
-    }
   }
 }

@@ -49,7 +49,7 @@ class LabelerController {
         this.req,
         weightLabelModal
       ),
-      
+
     }
   }
   async $onInit(): Promise<void> {
@@ -67,37 +67,38 @@ class LabelerController {
       this.$scope.$digest()
     })
     
+    if (this.config.barcode) {
     // Connect to barcode device and send ACTIVE message
     this.deviceClient.connectAndSend('barcode', 'ACTIVE').catch((err) => {
       console.error('Error connecting to barcode device or sending ACTIVE:', err)
     })
+      // onblur send INACTIVE to barcode device
+      // onfocus send ACTIVE to barcode device
+      window.addEventListener('blur', () => {
+        this.deviceClient?.sendToDevice('barcode', 'INACTIVE').catch((err) => {
+          console.error('Error sending INACTIVE to barcode device:', err)
+        })
+      })
+      window.addEventListener('focus', () => {
+        this.deviceClient?.sendToDevice('barcode', 'ACTIVE').catch((err) => {
+          console.error('Error sending ACTIVE to barcode device:', err)
+        })
+      })
+      // send inactive before closing the window
+      window.addEventListener('beforeunload', () => {
+        this.deviceClient?.sendToDevice('barcode', 'INACTIVE').catch((err) => {
+          console.error('Error sending INACTIVE to barcode device:', err)
+        })
+      })
 
-    // onblur send INACTIVE to barcode device
-    // onfocus send ACTIVE to barcode device
-    window.addEventListener('blur', () => {
-      this.deviceClient?.sendToDevice('barcode', 'INACTIVE').catch((err) => {
-        console.error('Error sending INACTIVE to barcode device:', err)
+      // subscribe to device status changes
+      this.deviceClient.on('barcode', (code: string | number) => {
+        const clean = code.toString().replace(/[\x00-\x1F\x7F]/g, '').replace(/[^0-9]/g, '')
+        if (document.hasFocus()) {
+          void this.searchBarcode(clean)
+        }
       })
-    })
-    window.addEventListener('focus', () => {
-      this.deviceClient?.sendToDevice('barcode', 'ACTIVE').catch((err) => {
-        console.error('Error sending ACTIVE to barcode device:', err)
-      })
-    })
-    // send inactive before closing the window
-    window.addEventListener('beforeunload', () => {
-      this.deviceClient?.sendToDevice('barcode', 'INACTIVE').catch((err) => {
-        console.error('Error sending INACTIVE to barcode device:', err)
-      })
-    })
-
-    // subscribe to device status changes
-    this.deviceClient.on('barcode', (code: string | number) => {
-      const clean = code.toString().replace(/[\x00-\x1F\x7F]/g, '').replace(/[^0-9]/g, '')
-      if (document.hasFocus()) {
-        void this.searchBarcode(clean)
-      }
-    })
+    }
     //on any message from device, log it
     this.deviceClient.on('message', (deviceType: DeviceType, message: string) => {
       console.log(`Device ${deviceType} message:`, message)
@@ -139,7 +140,7 @@ class LabelerController {
       currentDraft: null,
       modals: this.modals,
       activeTab: 'recentlyModified',
-      scanner:  this.deviceClient?.status.barcode.connected || this.config.barcode === '',
+      scanner: this.deviceClient?.status.barcode.connected || this.config.barcode === '',
       openMarkdowns: this.openMarkdowns.bind(this),
       openCatalog: this.openCatalog.bind(this),
       openFiles: this.openFiles.bind(this),
@@ -560,7 +561,7 @@ class LabelerController {
     }
     this.$scope.drafts.splice(index, 1)
     localStorage.setItem('drafts', JSON.stringify(this.$scope.drafts))
-    this.notification.success(i18n('draftDeleted'))
+    this.notification.success(i18n('done'))
     this.$scope.items.grid = []
     this.$scope.currentDraft = null
   }

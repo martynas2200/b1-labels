@@ -107,7 +107,7 @@
             <span class="draft-name">{{ draft.title }}</span>
             <span class="draft-date">{{ draft.date | date:'short' }}</span>
             <span class="draft-total pull-right">{{ getTotalPrice(draft.items) | number:2 }} €</span>
-              <i class="fa fa-trash"></i>
+            <i class="fa fa-trash"></i>
             </button>
           </li>
         </ul>
@@ -161,7 +161,8 @@
           <button class="btn btn-danger" ng-if="item.id && !item.priceWithVat" ng-click="quickPriceChange($index)">
             <i class="fa fa-euro"></i>
           </button>
-          <button class="btn btn-secondary" ng-if="item.id && item.priceWithVat && draft" ng-click="changeQuantity($index)">
+          <button class="btn btn-secondary" ng-if="item.id && item.priceWithVat && draft"
+            ng-click="changeQuantity($index)">
             <span class="quantity-label">{{ item.weight || 1 }}</span>
             <i class="fa fa-pencil"></i>
           </button>
@@ -229,9 +230,11 @@
             </div>
           </ul>
           <div class="tab-content item-list recent-tab-content">
-            <div class="alert-xs grey text-center" ng-if="(activeTab === 'recentlyModified' ? items.recent : items.searched).length === 0"> {{ 'noItems' | i18n }}</div>
+            <div class="alert-xs grey text-center"
+              ng-if="(activeTab === 'recentlyModified' ? items.recent : items.searched).length === 0"> {{ 'noItems' |
+              i18n }}</div>
             <div
-              ng-repeat="item in (activeTab === 'recentlyModified' ? items.recent : items.searched) | limitTo:20 track by $index"
+              ng-repeat="item in (activeTab === 'recentlyModified' ? items.recent : items.searched) | limitTo:50 track by $index"
               class="item" ng-class="{'inactive': !item.barcode || !item.isActive, 'green': item.noNeedToPrint}">
               <div class="item-main">
                 <span class="item-name">

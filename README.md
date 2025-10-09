@@ -1,5 +1,15 @@
-# b1-labels
+Aprašymas lietuviškai yra žemiau.
+
+---
+
+# B1-labels
 A case-specific userscript for generating and printing labels designed for items utilized within the online accounting program b1.lt. 
+
+###  User Interface example
+![User Interface example](./pictures/ui.png)
+
+### Labels examples
+![Labels](./pictures/labels.png)
 
 ## Features
 - Generates item labels from data in the b1.lt online accounting program;
@@ -9,6 +19,7 @@ A case-specific userscript for generating and printing labels designed for items
 - Barcode and Datamatrix generation done locally;
 - Uses Google Text-to-Speech API to say out loud the item price;
 - User-friendly modal for weighted item labeling.
+- Ability to use a barcode scanner via Websocket.
 
 ## Installation
 1. Make sure you have a userscript manager installed in your browser (e.g. Tampermonkey, Greasemonkey).
@@ -46,4 +57,60 @@ There are three different userscripts available, each serving different purposes
   - Pricing assistance with markup percentage calculations
 
 ## Barcode generation
-To speed up the printing, the userscript utilizes barcode and Datamatrix generation locally using libraries created by Alois Zingl. More information and demo can be found [here](https://zingl.github.io/).
+To speed up the printing, the userscript utilizes barcode and Datamatrix generation locally using libraries created by Alois Zingl. 
+More information and demo can be found [here](https://zingl.github.io/).
+
+
+---
+
+
+# Site.pro (B1) etiketės 
+
+Mums buvo malonu dirbti su **B1**, tačiau dėl aukštų paslaugų mokesčių nusprendėme atsisakyti šios sistemos.
+
+## Aprašymas
+Tai specifinis naudotojo skriptas, skirtas etikečių generavimui ir spausdinimui prekėms, naudojamoms internetinėje apskaitos programoje **[b1.lt](https://b1.lt)** (**[site.pro/lt/accounting](https://site.pro/lt/accounting)**).
+
+## Funkcijos
+- Generuoja prekių etiketes iš duomenų esančių **b1.lt** sistemoje;
+- Etiketės dydis: 32 mm x 57 mm (Dymo Medium etiketė);
+- Sukurta mažai maisto prekių parduotuvei mano gimtajame miestelyje;
+- Gali būti naudojama kartu su tyliuoju (kiosko) spausdinimu greitesniam darbui;
+- Brūkšninių kodų ir Datamatrix generavimas vyksta lokaliai;
+- Naudoja „Google Text-to-Speech“ API, kad garsiai perskaitytų prekės kainą;
+- Patogi sąsaja svorinių prekių ženklinimui.
+- Galimybė naudoti brūkšninių kodų skaitytuvą per Websocket.
+
+## Įdiegimas
+1. Įsitikinkite, kad naršyklėje turite įdiegtą naudotojo skriptų valdiklį (pvz., **Tampermonkey**, **Greasemonkey**).
+2. Atidarykite vieną iš šių skriptų, priklausomai nuo poreikių:
+   - [Standartinė sąsaja](https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/labels.user.js)
+   - [Kiosko režimas](https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/kiosk.user.js)
+   - [Administravimo įrankiai](https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/accounting.user.js)
+3. Skriptų valdiklis pasiūlys įdiegti pasirinktą skriptą.
+4. Patvirtinkite įdiegimą.
+
+## Naudojimas
+Yra trys skirtingi skriptai, kiekvienas skirtas skirtingoms funkcijoms:
+
+### Etikečių spausdinimo skriptai
+#### Standartinė sąsaja – `labels.user.js`
+- Prideda violetinę spausdinimo piktogramą prie prekių sąrašų, pirkimų sąrašų ir prekių redagavimo puslapių;
+- Paspaudus piktogramą, etiketės atsidaro naujame skirtuke, paruoštos spausdinimui;
+- Skirta naudotojams, turintiems pilnas administravimo teises;
+- Taip pat apima svorinių prekių spausdinimo langą (modalą).
+
+#### Kiosko režimas – `kiosk.user.js`
+- Supaprastinta sąsaja, orientuota į etikečių spausdinimą ir kainų tikrinimą;
+- Prisijungus automatiškai įkelia etikečių spausdinimo sąsają, jei naudotojas turi ribotas teises;
+- Funkcijos:
+  - Brūkšninių kodų skenavimo palaikymas;
+  - Prekės pavadinimo paieška;
+  - Garsinis kainos patvirtinimas („Text-to-Speech“);
+  - Optimizuota fasuotų prekių ženklinimui;
+  - Greita etikečių generacija.
+
+### Administravimo įrankiai – `accounting.user.js`
+- Papildo sistemą apskaitos ir atsargų valdymo funkcijomis:
+  - Antkainio skaičiuoklė pirkimo peržiūroje;
+  - Greita prieiga prie prekės istorijos (nuoroda į prekių judėjimo peržiūrą);

@@ -6,6 +6,7 @@ import { UINotification } from '../services/notification'
 import modalHTML from '../html/weightModal.html'
 import { ModalService } from '../services/modal'
 import { LabelerController } from '../labelerController'
+import { VirtualKeyboard } from '../services/virtualKeyboard'
 
 export class WeightLabelModal {
   modalScope: {
@@ -21,12 +22,35 @@ export class WeightLabelModal {
     picker: (event: PointerEvent) => void,
     i18n: (key: string) => string,
   }
+  modalService: ModalService
+  notifier: UINotification
+  controller: LabelerController | undefined
+  virtualKeyboard: VirtualKeyboard
+
   constructor(
-    private modalService: ModalService, 
-    private notifier: UINotification,
-    private controller?: LabelerController
+    modalService: ModalService,
+    notifier: UINotification,
+    controller: LabelerController | undefined,
   ) {
-    this.modalScope =  {
+    this.modalService = modalService
+    this.notifier = notifier
+    this.controller = controller
+    
+    // Initialize virtual keyboard
+    this.virtualKeyboard = new VirtualKeyboard(
+      {
+        allowDecimal: true,
+        maxLength: 8,
+        onValueChange: (value: string) => {
+          if (this.modalScope.item) {
+            this.modalScope.item.weight = value
+            this.handleWeightChange()
+          }
+        },
+      },
+      i18n,
+    )
+    this.modalScope = {
       item: null,
       weight: '',
       virtualKeyboardVisible: this.controller !== undefined,
@@ -37,7 +61,7 @@ export class WeightLabelModal {
       add: this.add.bind(this),
       print: this.print.bind(this),
       picker: this.showPicker.bind(this),
-      i18n: i18n
+      i18n: i18n,
     }
   }
     
@@ -50,7 +74,9 @@ export class WeightLabelModal {
       return
     }
     if (input === 'd' && this.modalScope.item.weight) {
-      this.modalScope.item.weight = this.modalScope.item.weight.toString().slice(0, -1)
+      this.modalScope.item.weight = this.modalScope.item.weight
+        .toString()
+        .slice(0, -1)
     } else if (input === 'c') {
       this.modalScope.item.weight = '' // clear the weight
     } else if (input !== 'd') {
@@ -74,7 +100,6 @@ export class WeightLabelModal {
       size: 'md',
       windowClass: 'weight-label-modal',
     })
-
   }
 
   setupModalItem(item: PackagedItem): void {
@@ -93,7 +118,9 @@ export class WeightLabelModal {
       this.notifier.error(i18n('missingWeight'))
       return null
     }
-    item.weight = item.measurementUnitCanBeWeighed ? this.gToKg(parseFloat(item.weight.toString())) : parseFloat(item.weight.toString())
+    item.weight = item.measurementUnitCanBeWeighed
+      ? this.gToKg(parseFloat(item.weight.toString()))
+      : parseFloat(item.weight.toString())
     if (item.weight > 9.999) {
       this.notifier.error(i18n('maxWeight'))
       return null
@@ -102,7 +129,7 @@ export class WeightLabelModal {
     item.addManufacturer =
       !!item.addManufacturer && !!item.manufacturerName?.length
 
-    return item
+    return item as PackagedItem
   }
 
   add(): void {
@@ -131,8 +158,9 @@ export class WeightLabelModal {
     }
     this.modalScope.item.totalPrice = calculateTotalPrice(
       this.modalScope.item.priceWithVat,
-      this.modalScope.item.measurementUnitCanBeWeighed ? 
-        this.gToKg(Number(this.modalScope.item.weight || 0)) : Number(this.modalScope.item.weight || 0),
+      this.modalScope.item.measurementUnitCanBeWeighed
+        ? this.gToKg(Number(this.modalScope.item.weight || 0))
+        : Number(this.modalScope.item.weight || 0),
     )
   }
 

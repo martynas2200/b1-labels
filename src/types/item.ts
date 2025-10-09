@@ -13,6 +13,7 @@ export interface Item {
   measurementUnitCanBeWeighed: boolean;
   measurementUnitId: number;
   measurementUnitName: string;
+  minQuantity: number;
   name: string;
   packageCode: string;
   packageQuantity: number;

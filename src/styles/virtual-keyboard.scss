@@ -1,0 +1,81 @@
+.virtual-keyboard-body {
+  padding: 20px;
+}
+
+.virtual-keyboard-input {
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.virtual-keyboard-footer {
+  border-top: 1px solid #e5e5e5;
+}
+
+/* Keyboard specific styles (reusing existing styles) */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.keyboard .key {
+  height: 50px;
+  font-size: 18px;
+  font-weight: bold;
+  border: 1px solid #ddd;
+  background: #f8f9fa;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.keyboard .key:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.keyboard .key:active {
+  background: #dee2e6;
+  transform: translateY(1px);
+}
+
+.keyboard .key.btn-grey {
+  background: #6c757d;
+  color: white;
+  border-color: #6c757d;
+}
+
+.keyboard .key.btn-grey:hover {
+  background: #5a6268;
+  border-color: #5a6268;
+}
+
+.keyboard .key.btn-danger {
+  background: #dc3545;
+  color: white;
+  border-color: #dc3545;
+}
+
+.keyboard .key.btn-danger:hover {
+  background: #c82333;
+  border-color: #c82333;
+}
+
+.keyboard .backspace {
+  font-size: 16px;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {  
+  .keyboard {
+    max-width: 280px;
+  }
+  
+  .keyboard .key {
+    height: 45px;
+    font-size: 16px;
+  }
+}

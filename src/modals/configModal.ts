@@ -19,7 +19,7 @@ export class ConfigModal {
         <i class="fa fa-sign-out"></i> ${i18n('logout')}
       </button>
         <button ng-click="updateVoiceApi()" class="btn btn-primary mb-2 w-100">Update Voice API Key</button>
-        <button ng-click="updateMarkdownsUrl()" class="btn btn-secondary mb-2 w-100">Update Markdown URL</button>
+        <button ng-click="updateMarkdownsFilter()" class="btn btn-secondary mb-2 w-100">Update Markdown Operation Filter</button>
         <button ng-click="updateLogin()" class="btn btn-secondary mb-2 w-100">Update Login Details</button>
         <button ng-click="updateDevices()" class="btn btn-info w-100">Update Devices (Printer/Scanner/Scales)</button>
         </div>
@@ -36,7 +36,7 @@ export class ConfigModal {
         updateVoiceApi: () => this.updateVoiceApi(),
         updateLogin: () => this.updateLogin(),
         updateDevices: () => this.updateDevices(),
-        updateMarkdownsUrl: () => this.updateMarkdownsUrl(),
+        updateMarkdownsFilter: () => this.updateMarkdownsFilter(),
       },
     })
   }
@@ -72,13 +72,13 @@ export class ConfigModal {
       window.alert('Cancelled device configuration update.')
     }
   }
-  async updateMarkdownsUrl(): Promise<void> { //not clear what this function does
-    const url = window.prompt('Enter the URL')
-    if (url === null) {
+  async updateMarkdownsFilter(): Promise<void> { //not clear what this function does
+    const filter = window.prompt('Enter the Markdown operation filter')
+    if (filter === null) {
       return
     }
-    await GM.setValue('url', url)
-    alert('URL saved')
+    await GM.setValue('markdowns.filter', filter)
+    alert('Markdown operation filter saved')
   }
   private async updateDevices() {
     const devices = ['barcode', 'scales', 'printer']
