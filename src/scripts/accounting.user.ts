@@ -12,7 +12,6 @@ class AdminExtraFunctionality {
   private wereButtonsAdded: boolean = false
   private readonly notification = new UINotification()
   private currentUrl: string
-
   constructor() {
     this.currentUrl = window.location.pathname
     this.init()
@@ -39,7 +38,7 @@ class AdminExtraFunctionality {
       }
     }
     //if the url item movement, then we want to call addInsightsBlock
-    if (currentUrl === '/warehouse/item-movement') {
+    if (currentUrl === '/lt/My-Accounting/warehouse/item-movement' || currentUrl === '/lt/My-Accounting/warehouse/item-movement') {
       this.addInsightsBlock()
     }
   }
@@ -67,7 +66,7 @@ class AdminExtraFunctionality {
       this.notification.error('Prekės ID nerastas')
       return
     }
-    const url = new URL('/warehouse/item-movement', window.location.origin)
+    const url = new URL('/lt/My-Accounting/warehouse/item-movement', window.location.origin)
     url.searchParams.append('itemId', item.itemId ?? item.id)
     url.searchParams.append('itemName', item.name ?? item.itemName)
     url.searchParams.append('warehouseId', '1')
@@ -83,7 +82,7 @@ class AdminExtraFunctionality {
   //TODO: add a markup slider of the reccomended price column
   async listMarkup(): Promise<void> {
     //check if it is a purchase view
-    if (window.location.pathname !== '/en/warehouse/purchases/edit' && window.location.pathname !== '/warehouse/purchases/edit') {
+    if (window.location.pathname !== '/lt/My-Accounting/purchases/edit' && window.location.pathname !== '/lt/My-Accounting/warehouse/purchases/edit') {
       this.notification.error("Įvyko klaida: ši funkcija veikia tik pirkimo sąskaitų peržiūros lange")
       return
     }
@@ -179,7 +178,7 @@ class AdminExtraFunctionality {
     }
     // check if it is a sales view
 
-    if (window.location.pathname !== '/en/warehouse/sales' && window.location.pathname !== '/warehouse/sales') {
+    if (window.location.pathname !== '/My-Accounting/warehouse/sales' && window.location.pathname !== '/lt/My-Accounting/warehouse/sales') {
       this.notification.error("Įvyko klaida: ši funkcija veikia tik pardavimų sąrašo peržiūros lange")
       return
     }
@@ -197,7 +196,7 @@ class AdminExtraFunctionality {
       const saleItems = await req.fetchData('POST', '/warehouse/sale-items/search', {
         filters: {
           rules: {
-            itemBarcode: { field: 'itemBarcode', op: 'cn', data: itemBarcode },
+            itemBarcode: { field: 'itemBarcode', op: 'eq', data: itemBarcode },
             saleId: { field: 'saleId', op: 'eq', data: saleId }
           }
         },
@@ -210,19 +209,20 @@ class AdminExtraFunctionality {
         this.notification.error(`Nepavyko rasti pardavimo prekių su ID ${saleId} ir prekės kodu ${itemBarcode}`)
         continue
       }
-      // delete each sale item
+
+      await new Promise(r => setTimeout(r, Math.random() * 500 + 500))
+
       const response = await req.fetchData('POST', '/warehouse/sale-items/delete', { ids: saleItems.data.map((saleItem: { id: number }) => saleItem.id) })
       if (response.success === false) {
         this.notification.error(`Nepavyko ištrinti pardavimo prekių su ID ${saleItems.data.map((saleItem: { id: number }) => saleItem.id).join(', ')}`)
         continue
       }
-      // notify success
-      saleItems.data.forEach((saleItem: { id: number }) => {
-        this.notification.success(`Pardavimo prekė su ID ${saleItem.id} ištrinta sėkmingai`)
-      })
+      this.notification.success(`Sėkmingai ištrintos pardavimo prekės su ID ${saleItems.data.map((saleItem: { id: number }) => saleItem.id).join(', ')}`)
+      await new Promise(r => setTimeout(r, Math.random() * 500 + 800))
     }
 
   }
+
   private addStyles(): void {
     const styles = document.createElement('style') as HTMLStyleElement
     styles.innerHTML = adminCSS
@@ -264,7 +264,7 @@ class AdminExtraFunctionality {
   //   }
   // }
   private addInsightsBlock(retry: number = 0): void {
-    if (window.location.pathname !== '/en/warehouse/item-movement' && window.location.pathname !== '/warehouse/item-movement') {
+    if (window.location.pathname !== '/lt/My-Accounting/warehouse/item-movement' && window.location.pathname !== '/lt/My-Accounting/warehouse/item-movement') {
       this.notification.error("Įvyko klaida: ši funkcija veikia tik prekės judėjimo peržiūros lange")
       return
     }

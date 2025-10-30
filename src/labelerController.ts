@@ -13,11 +13,11 @@ import { ReferenceBookItemsModal } from './modals/referenceBookItemsModal'
 import { LabelTypeModal } from './modals/labelTypeModal'
 import { TempFileListModal } from './modals/tempFileListModal'
 import { MarkdownModal } from './modals/markdownModal'
-import { UserSession } from './userSession'
 import { DeviceClient, DeviceType } from './deviceClient'
 import ConfigModal from './modals/configModal'
 
 declare let GM: any
+declare let unsafeWindow: any
 
 export type labelType = 'normal' | 'half' | 'fridge' | 'barcodeOnly'
 export interface Draft {
@@ -132,7 +132,7 @@ class LabelerController {
       },
       drafts: JSON.parse(localStorage.getItem('drafts') ?? '[]') as Item[][],
       tabs: true,
-      companyName: UserSession.getCurrentCompany(),
+      companyName: unsafeWindow?.currentCompanyUser?.company?.name || '',
       loading: false,
       barcode: null,
       printed: false,
@@ -144,7 +144,7 @@ class LabelerController {
       openMarkdowns: this.openMarkdowns.bind(this),
       openCatalog: this.openCatalog.bind(this),
       openFiles: this.openFiles.bind(this),
-      logout: this.logout.bind(this),
+      openConfig: this.openConfig.bind(this),
       openTypeModal: this.openTypeModal.bind(this),
       searchBarcode: this.searchBarcode.bind(this),
       print: this.print.bind(this),
@@ -194,7 +194,7 @@ class LabelerController {
     void filesModal.show()
   }
 
-  private logout(): void {
+  private openConfig(): void {
     //open config modal
     const configModal = new ConfigModal(this.modalService)
     void configModal.show()

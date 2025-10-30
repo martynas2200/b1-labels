@@ -1,5 +1,4 @@
 // src/modals/configModal.ts
-import { DeviceConfig, DeviceType } from '../deviceClient';
 import { i18n } from '../services/i18n'
 import { ModalService } from '../services/modal'
 declare let GM: any
@@ -15,13 +14,12 @@ export class ConfigModal {
       </div>
       <div class="modal-body">
       <div class="btn-group-vertical w-100">
-      <button ng-click="closeModal()" class="btn btn-danger mb-2 w-100">
-        <i class="fa fa-sign-out"></i> ${i18n('logout')}
-      </button>
+        <a ng-click="logout()" class="btn btn-danger mb-2 w-100">
+          <i class="fa fa-sign-out"></i> ${i18n('logout')}
+        </a>
         <button ng-click="updateVoiceApi()" class="btn btn-primary mb-2 w-100">Update Voice API Key</button>
         <button ng-click="updateMarkdownsFilter()" class="btn btn-secondary mb-2 w-100">Update Markdown Operation Filter</button>
-        <button ng-click="updateLogin()" class="btn btn-secondary mb-2 w-100">Update Login Details</button>
-        <button ng-click="updateDevices()" class="btn btn-info w-100">Update Devices (Printer/Scanner/Scales)</button>
+        <button ng-click="updateDevices()" class="btn btn-info w-100">Update Scanner settings</button>
         </div>
       </div>
       <div class="modal-footer">
@@ -33,8 +31,10 @@ export class ConfigModal {
         typeId: null,
         openForSelect: false,
         closeModal: () => this.modalService.modalInstance?.close(),
+        logout: () => {
+          window.location.href = "https://site.pro/lt/My-Accounting/logout"
+        },
         updateVoiceApi: () => this.updateVoiceApi(),
-        updateLogin: () => this.updateLogin(),
         updateDevices: () => this.updateDevices(),
         updateMarkdownsFilter: () => this.updateMarkdownsFilter(),
       },
@@ -47,15 +47,6 @@ export class ConfigModal {
     }
     await GM.setValue('api-key', apiKey)
     alert('API key saved')
-  }
-  private async updateLogin() {
-    const username = prompt('Enter new Username:')
-    const password = prompt('Enter new Password:')
-    if (username != null && password != null) {
-      await GM.setValue('username', username)
-      await GM.setValue('password', password)
-      alert('Login details saved')
-    }
   }
   private async updateDevice(type: string) {
     const config = prompt(`Should ${type} use WebSocket or Serial Port? Type ws link for WebSocket or 'COM' for Serial communication or 'none':`, 'none')

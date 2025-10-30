@@ -1,30 +1,35 @@
 import all from '../styles/all.scss'
 import { i18n } from '../services/i18n'
-import { UserSession } from '../userSession'
 import { LabelerInterface } from '../labelerInterface'
 declare let window: Window
 
+declare let unsafeWindow: any
+
 class LabelsUserscript { //TODO: title 
-  private readonly user = new UserSession()
   private readonly interface = new LabelerInterface()
 
-  constructor () {
+  constructor() {
     this.init()
     console.debug('LabelsUserscript initialized')
   }
 
-  private init (): void {
+  private init(): void {
     this.addStyles()
-    if (this.user.isLoggedIn && this.user.admin) {
+    if (
+      unsafeWindow.currentUser != null &&
+      unsafeWindow.currentUser.name != null &&
+      unsafeWindow.currentUser.typeId <= 3
+    ) {
       this.addActivateButton()
-    } else if (this.user.isLoggedIn && !this.user.admin) {
+    } else if (
+      unsafeWindow.currentUser != null &&
+      unsafeWindow.currentUser.name != null
+    ) {
       this.interface.init()
-    } else if (!this.user.isLoggedIn &&  window.location.pathname === '/login') {
-      this.user.addLoginOptions()
     }
   }
 
-  private addStyles (): void {
+  private addStyles(): void {
     const style = document.createElement('style') as HTMLStyleElement
     style.textContent = all
     document.head.appendChild(style)
