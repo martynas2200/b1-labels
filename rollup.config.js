@@ -2,7 +2,6 @@ import typescript from '@rollup/plugin-typescript';
 import addUserScriptMetadata from './meta.js';
 import { createFilter } from '@rollup/pluginutils';
 import scss from 'rollup-plugin-scss';
-import { terser } from 'rollup-plugin-terser';
 import replace from '@rollup/plugin-replace';
 
 function htmlToTemplateString() {
@@ -73,8 +72,7 @@ export default [{
         values: {
           'TRANSLATION_SERVICE': 'MINIMAL_TRANSLATIONS',
         },
-      }),
-      terser()
+      })
     ],
     onwarn: handleWarnings,
   }, {
@@ -164,7 +162,6 @@ export default [{
           'TRANSLATION_SERVICE': 'FULL_TRANSLATIONS',
         },
       }),
-      terser()
     ],
     onwarn: handleWarnings,
   }];

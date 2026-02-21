@@ -2,7 +2,7 @@
 // @name              B1 Label Printing
 // @namespace         http://tampermonkey.net/
 // @homepage          https://github.com/martynas2200/b1-labels
-// @version           2.1.3
+// @version           2.1.4
 // @description       Standard label printing interface
 // @author            Martynas Miliauskas
 // @match             https://www.b1.lt/*

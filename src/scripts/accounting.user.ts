@@ -37,10 +37,6 @@ class AdminExtraFunctionality {
         }, 600)
       }
     }
-    //if the url item movement, then we want to call addInsightsBlock
-    if (currentUrl === '/lt/My-Accounting/warehouse/item-movement' || currentUrl === '/lt/My-Accounting/warehouse/item-movement') {
-      this.addInsightsBlock()
-    }
   }
 
   private getDataRows(notifyOnFail = true): HTMLElement {
@@ -169,7 +165,7 @@ class AdminExtraFunctionality {
       void req.saveItem(item.itemId.toString(), data)
     }
   }
-
+// B1 system does not have reposting of stock ledger, so that means if even a credit note is received, we need to delete sales first 
   async deleteSales() {
     const itemBarcode = window.prompt('Įveskite prekės barkodą, kurio pardavimo prekes norite ištrinti', '')
     if (itemBarcode == null || itemBarcode.trim() === '') {
@@ -201,16 +197,16 @@ class AdminExtraFunctionality {
           }
         },
         page: 1,
-        pageSize: 100,
+        pageSize: 500,
         sort: { position: 'asc' },
         asString: `[Pardavimas:${saleId}]`
       })
+      await new Promise(r => setTimeout(r, Math.random() * 500 + 500))
       if (saleItems.records === 0) {
         this.notification.error(`Nepavyko rasti pardavimo prekių su ID ${saleId} ir prekės kodu ${itemBarcode}`)
         continue
       }
 
-      await new Promise(r => setTimeout(r, Math.random() * 500 + 500))
 
       const response = await req.fetchData('POST', '/warehouse/sale-items/delete', { ids: saleItems.data.map((saleItem: { id: number }) => saleItem.id) })
       if (response.success === false) {
@@ -229,276 +225,7 @@ class AdminExtraFunctionality {
     document.head.appendChild(styles)
   }
 
-  private inferDeliveryDays(purchaseEvents: { purchase_date: string | number | Date }[]): string[] {
-    const twoMonthsAgo = new Date()
-    twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2)
-
-    const recentPurchases = purchaseEvents.filter((entry: { purchase_date: string | number | Date }) =>
-      entry.purchase_date && new Date(entry.purchase_date) >= twoMonthsAgo
-    )
-    // 2. Count purchases by weekday
-    const weekdayCounts: { [weekday: string]: number } = {}
-    recentPurchases.forEach((p: { purchase_date: string | number | Date }) => {
-      const weekday = new Date(p.purchase_date).toLocaleDateString('en-US', { weekday: 'long' })
-      weekdayCounts[weekday] = (weekdayCounts[weekday] || 0) + 1
-    })
-
-    return Object.entries(weekdayCounts)
-      .sort((a, b) => b[1] - a[1]) // sort by frequency descending
-      .map(([weekday]) => weekday) // unpack to just weekdays
-      .slice(0, 3) // take top 3 weekdays
-  }
-
-  private getDayDifference(date1: Date, date2: Date): number {
-    const diffTime = Math.abs(date2.getTime() - date1.getTime())
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-  }
-  // private orderSuggestion(): void {
-  //   if (window.location.pathname == '/en/warehouse/item-movement' || window.location.pathname == '/warehouse/item-movement') {
-  //     this.addInsightsBlock()
-  //   } else if (window.location.pathname == '/en/reference-book/items' || window.location.pathname == '/reference-book/items') {
-  //     this.createOrderPDF()
-  //   } else {
-  //     this.notification.error("Įvyko klaida: ši funkcija veikia tik prekės judėjimo arba prekių sąrašo peržiūros lange")
-  //     return
-  //   }
-  // }
-  private addInsightsBlock(retry: number = 0): void {
-    if (window.location.pathname !== '/lt/My-Accounting/warehouse/item-movement' && window.location.pathname !== '/lt/My-Accounting/warehouse/item-movement') {
-      this.notification.error("Įvyko klaida: ši funkcija veikia tik prekės judėjimo peržiūros lange")
-      return
-    }
-    let dataRows: HTMLElement
-    try {
-       dataRows = this.getDataRows(retry > 3)
-    } catch (error) {
-      console.error('Error getting data rows:', error)
-      if (retry < 3) {
-        setTimeout(() => {
-          this.addInsightsBlock(++retry)
-        }, 500)
-      }
-      return
-    }
-    const controller = angular.element(dataRows).controller()
-    if (controller.grid.data == null || controller.grid.data.length < 2) {
-      // add button to the UI
-      // this.addButton("Pirkimo įžvalgos", () => this.addInsightsBlock())
-      this.notification.error('Nepakanka duomenų')
-      return
-    }
-      // controller.grid.data
-      const renameMap = {
-        pirk_data: "purchase_date",
-        // pirk_dok: "purchase_doc",
-        pirk_kiekis: "purchase_qty",
-        savikaina: "cost_price",
-        pard_data: "sale_date",
-        pard_dok: "sale_doc",
-        pard_kiekis: "sale_qty",
-        pard_kaina: "sale_price",
-        likutis: "balance",
-        kainu_skirtumas: "price_difference"
-      }
-      const data = controller.grid.data.map((obj: Record<string, unknown>) => {
-        const newObj: Record<string, unknown> = {}
-        for (const key in obj) {
-          if ((Object.prototype.hasOwnProperty.call(renameMap, key))) {
-            newObj[(renameMap as Record<string, string>)[key]] = obj[key]
-          }
-        }
-        return newObj
-      })
-      if (data.length === 0) {
-        this.notification.error('Nepavyko rasti prekės judėjimo duomenų')
-        return
-      }
-
-      const saleEvents = data.filter(d => d.sale_date)
-      const purchaseEvents = data.filter(d => d.purchase_date)
-      const dateMap = new Map()
-      let currentBalance = 0
-
-      for (const entry of data) {
-        const date = entry.sale_date || entry.purchase_date
-        if (!date) {
-          continue
-        }
-
-        const key = date.slice(0, 10)
-        if (!dateMap.has(key)) {
-          dateMap.set(key, { sales: 0, purchases: 0, balance: null })
-        }
-
-        const record = dateMap.get(key)
-        if (entry.sale_date) {
-          record.sales += parseFloat(entry.sale_qty)
-          record.balance = parseFloat(entry.balance)
-        }
-        if (entry.purchase_date) {
-          record.purchases += parseFloat(entry.purchase_qty)
-          // After a purchase, update balance
-          if (record.balance === null) { 
-            record.balance = currentBalance + parseFloat(entry.purchase_qty) 
-          }
-        }
-        if (record.balance !== null) {
-          currentBalance = record.balance
-        }
-      }
-
-      const labels = Array.from(dateMap.keys())
-      const salesData = labels.map(k => dateMap.get(k).sales)
-      const purchaseData = labels.map(k => dateMap.get(k).purchases)
-      const balanceData = labels.map(k => dateMap.get(k).balance)
-
-      // Weekly sales estimate
-      const firstSaleDate = new Date(saleEvents[0].sale_date)
-      const lastSaleDate = new Date(saleEvents[saleEvents.length - 1].sale_date)
-      const totalWeeks = Math.max(1, Math.round((lastSaleDate.getTime() - firstSaleDate.getTime()) / (1000 * 60 * 60 * 24 * 7)))
-
-      const totalExpired = saleEvents.reduce((sum, s) => {
-        const priceDifference = parseFloat(s.price_difference)
-        return priceDifference <= 0 ? sum + parseFloat(s.sale_qty) : sum
-      }, 0)
-      const totalSold = saleEvents.reduce((sum, s) => {
-        const priceDifference = parseFloat(s.price_difference)
-        return priceDifference > 0 ? sum + parseFloat(s.sale_qty) : sum
-      }, 0)
-      const avgWeeklySales: number = totalSold / totalWeeks
-      const partOfExpired = (totalExpired / (totalSold + totalExpired)) * 100
-      // Demand estimation + Order suggestion
-      const deliveryDays = this.inferDeliveryDays(purchaseEvents)
-      if (deliveryDays.length === 0) {
-        this.notification.error('Nepavyko nustatyti pristatymo dienų')
-        return
-      }
-      // Calculate next delivery day
-      const today = new Date()
-      today.setHours(0, 0, 0, 0) // Normalize to midnight
-      const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-      const upcomingDeliveryDays = deliveryDays.map(day => {
-        const dayIndex = weekdays.indexOf(day)
-        const daysUntilNext = (dayIndex - today.getDay() + 7) % 7
-        return new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilNext)
-      }).sort((a, b) => a.getTime() - b.getTime())
-
-      const nextDelivery = upcomingDeliveryDays[0]
-      const nextDeliveryDate: string = nextDelivery.toLocaleDateString('lt-LT', {
-        month: 'long',
-        day: 'numeric'
-      })
-      // see the following delivery day
-      const followingDeliveryDay = upcomingDeliveryDays[1] || new Date(nextDelivery.getFullYear(), nextDelivery.getMonth(), nextDelivery.getDate() + 7)
-      const followingDeliveryDate = followingDeliveryDay.toLocaleDateString('lt-LT', {
-        month: 'long',
-        day: 'numeric'
-      })
-
-      const demandBeforeNextDelivery = (avgWeeklySales / 7) * this.getDayDifference(today, nextDelivery)
-      const demandUntilFollowingDelivery = (avgWeeklySales / 7) * this.getDayDifference(today, followingDeliveryDay)
-      const estimatedOrder = Math.max(0, Math.ceil(demandBeforeNextDelivery + demandUntilFollowingDelivery - currentBalance))
-
-      // COUNT DAYS WHEN THE SHELF WAS EMPTY
-      const emptyDays = data.filter(d => d.balance === 0 && d.sale_date).map(d => new Date(d.sale_date))
-      const emptyDaysCount = emptyDays.length
-      if (emptyDaysCount > 0) {
-        const firstEmptyDay = emptyDays[0].toLocaleDateString('lt-LT', {
-          month: 'long',
-          day: 'numeric'
-        })
-        const lastEmptyDay = emptyDays[emptyDays.length - 1].toLocaleDateString('lt-LT', {
-          month: 'long',
-          day: 'numeric'
-        })
-        this.notification.info(`Prekė buvo išparduota nuo ${firstEmptyDay} iki ${lastEmptyDay}. Iš viso: ${emptyDaysCount} dienų.`)
-      } else {
-        this.notification.info('Prekė niekada nebuvo išparduota')
-      }
-
-      // Check if the container already exists
-      const existingContainer = document.querySelector('.card')
-      if (existingContainer) {
-        existingContainer.remove()
-      }
-
-      // Inject it
-      const container = document.createElement("div")
-      container.style.maxWidth = "800px"
-      container.style.margin = "40px auto"
-      container.innerHTML = `
-      <div class="card" style="display: flex; flex-wrap: wrap;">
-      <div class="card-body" style="flex: 1 1 350px; min-width: 350px;">
-        <div style="margin-bottom: 16px;">
-        <p><strong>Šiuo metu likutis:</strong> ${currentBalance.toFixed(2)}</p>
-        <p><strong>Rekomenduojamas užsakymo kiekis:</strong> ${estimatedOrder}</p>
-        </div>
-        <hr>
-        <p><strong>Vidutiniai savaitiniai pardavimai:</strong> ${avgWeeklySales.toFixed(2)}</p>
-        <p><strong>Vidutis dienos pardavimas:</strong> ${(avgWeeklySales / 7).toFixed(2)}</p>
-        <p><strong>Dalies pasibaigusių prekių:</strong> ${partOfExpired.toFixed(2)}%</p>
-        <p><strong>Numatomas poreikis (iki ${nextDeliveryDate}):</strong> ${demandBeforeNextDelivery.toFixed(2)}</p>
-        <p><strong>Numatomas poreikis (iki ${followingDeliveryDate}):</strong> ${demandUntilFollowingDelivery.toFixed(2)}</p>
-        <p><strong>Pristatymo dienos:</strong> ${deliveryDays.join(', ')}</p>
-      </div>
-      <div style="flex: 1 1 350px; min-width: 350px; display: flex; align-items: center; justify-content: center;">
-        <canvas id="stockChart" style="max-width: 100%; height: 320px;"></canvas>
-      </div>
-      </div>
-    `
-      //prepend to the ng-view 
-      const ngView = document.querySelector('div[ng-view]')
-      if (ngView == null) {
-        this.notification.error('Nepavyko rasti ng-view elemento')
-        return
-      }
-      ngView.insertAdjacentElement('beforebegin', container)
-      const ctx = document.getElementById("stockChart") as HTMLCanvasElement
-      if (ctx == null) {
-        this.notification.error('Nepavyko rasti canvas elemento')
-        return
-      }
-      new Chart(ctx.getContext("2d"), {
-        type: "line",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "Pardavimai",
-              data: salesData,
-              borderColor: "rgba(255, 99, 132, 1)",
-              backgroundColor: "rgba(255, 99, 132, 0.2)",
-              tension: 0.3
-            },
-            {
-              label: "Pirkimai",
-              data: purchaseData.map((value) => value > 0 ? value : null),
-              borderColor: "rgba(54, 162, 235, 1)",
-              backgroundColor: "rgba(54, 162, 235, 0.8)",
-              type: 'bar',
-              spanGaps: false
-            },
-            {
-              label: "Likutis",
-              data: balanceData,
-              borderColor: "rgba(122, 170, 170, 1)",
-              backgroundColor: "rgba(97, 139, 139, 0.2)",
-              tension: 0.3,
-              yAxisID: "y"
-            }
-          ]
-        },
-        options: {
-          scales: {
-            y: {
-              beginAtZero: true
-            }
-          }
-        }
-      })
-    }
-  }
+}
 
 window.addEventListener('load', () => {
   void new AdminExtraFunctionality()

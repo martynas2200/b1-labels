@@ -3,7 +3,8 @@ Aprašymas lietuviškai yra žemiau.
 ---
 
 # B1-labels
-A case-specific userscript for generating and printing labels designed for items utilized within the online accounting program b1.lt. 
+A case-specific userscript for generating and printing labels designed for items utilized within the online accounting program b1.lt.
+As of February 2026, this project is no longer actively used and maintained. If you encounter any issues, feel free to raise GitHub Issues.
 
 ###  User Interface example
 ![User Interface example](./pictures/ui.png)
@@ -55,6 +56,7 @@ There are three different userscripts available, each serving different purposes
   - Markup calculator for purchase views
   - Quick access to item history and price changes (shortcut for item movement view)
   - Pricing assistance with markup percentage calculations
+  - A quick way to delete sales of a specific item (useful for correcting mistakes since reposting is not possible in b1.lt)
 
 ## Barcode generation
 To speed up the printing, the userscript utilizes barcode and Datamatrix generation locally using libraries created by Alois Zingl. 
@@ -66,7 +68,7 @@ More information and demo can be found [here](https://zingl.github.io/).
 
 # Site.pro (B1) etiketės 
 
-Mums buvo malonu dirbti su **B1**, tačiau dėl aukštų paslaugų mokesčių nusprendėme atsisakyti šios sistemos.
+Mums buvo malonu dirbti su **B1**, tačiau dėl aukštų paslaugų mokesčių nusprendėme pereiti prie nemokamos atvirojo kodo alternatyvos, tad šis projektas jau nėra aktyviai naudojamas ir palaikomas, jei kyla kokių nors problemų, galite palikti žinutę per GitHub Issues.
 
 ## Aprašymas
 Tai specifinis naudotojo skriptas, skirtas etikečių generavimui ir spausdinimui prekėms, naudojamoms internetinėje apskaitos programoje **[b1.lt](https://b1.lt)** (**[site.pro/lt/accounting](https://site.pro/lt/accounting)**).
@@ -114,3 +116,4 @@ Yra trys skirtingi skriptai, kiekvienas skirtas skirtingoms funkcijoms:
 - Papildo sistemą apskaitos ir atsargų valdymo funkcijomis:
   - Antkainio skaičiuoklė pirkimo peržiūroje;
   - Greita prieiga prie prekės istorijos (nuoroda į prekių judėjimo peržiūrą);
+  - Greitas būdas ištrinti konkrečios prekės pardavimus (naudinga taisymui, nes b1.lt sistema neperkaičiuoja įrašų/savikainų jei yra daromi keitimai).
