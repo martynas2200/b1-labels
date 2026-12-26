@@ -10,13 +10,8 @@ export class Request {
   path: string = '/reference-book/items/search'
   csrfToken: string
   headers: Record<string, string>
-  turnstileService: {
-    render: () => Promise<void>,
-  }
 
   constructor(private notifier: UINotification) {
-    this.turnstileService = AngularServiceLocator.getService('turnstileService')
-
     const csrfTokenElement: HTMLMetaElement | null = document.querySelector(
       'meta[name="csrf-token"]',
     )
@@ -75,14 +70,6 @@ export class Request {
 
       if (response.ok) {
         return await response.json()
-      } else if (
-        'challenge' === response.headers.get('cf-mitigated') ||
-        response.status === 403
-      ) {
-        if (await this.handleChallenge()) {
-          console.info('Challenge handled, repeat the request')
-          return await this.fetchData(method, path, body)
-        }
       } else {
         console.error('Request failed with status:', response.status)
         this.notifier.error({
@@ -367,16 +354,5 @@ export class Request {
     }
     const body = this.buildRequestBody(rules, -1)
     return this.fetchData('POST', '/warehouse/light-sale-items/search', body)
-  }
-
-  async handleChallenge(): Promise<boolean> {
-    try {
-      await this.turnstileService.render()
-      console.info('Turnstile challenge passed!')
-      return true
-    } catch (error) {
-      console.error('Turnstile challenge failed.', error)
-      return false
-    }
   }
 }

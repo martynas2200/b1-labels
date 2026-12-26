@@ -5,7 +5,7 @@
 // @description       Adds a loading overlay, monitors inactivity, and modifies certain requests. Removes Google Tag Manager scripts.
 // @author            Martynas Miliauskas
 // @match             https://www.b1.lt/*
-// @icon              https://b1.lt/favicon.ico
+// @icon              https://site.pro/favicon.ico
 // @downloadURL       https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/overlay.user.js
 // @updateURL         https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/overlay.user.js
 // @run-at            document-start

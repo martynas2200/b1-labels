@@ -1,10 +1,10 @@
 Aprašymas lietuviškai yra žemiau.
 
 ---
+**As of 2026, this project is no longer actively maintained.**
 
 # B1-labels
 A case-specific userscript for generating and printing labels designed for items utilized within the online accounting program b1.lt.
-As of February 2026, this project is no longer actively used and maintained. If you encounter any issues, feel free to raise GitHub Issues.
 
 ###  User Interface example
 ![User Interface example](./pictures/ui.png)
@@ -67,8 +67,6 @@ More information and demo can be found [here](https://zingl.github.io/).
 
 
 # Site.pro (B1) etiketės 
-
-Mums buvo malonu dirbti su **B1**, tačiau dėl aukštų paslaugų mokesčių nusprendėme pereiti prie nemokamos atvirojo kodo alternatyvos, tad šis projektas jau nėra aktyviai naudojamas ir palaikomas, jei kyla kokių nors problemų, galite palikti žinutę per GitHub Issues.
 
 ## Aprašymas
 Tai specifinis naudotojo skriptas, skirtas etikečių generavimui ir spausdinimui prekėms, naudojamoms internetinėje apskaitos programoje **[b1.lt](https://b1.lt)** (**[site.pro/lt/accounting](https://site.pro/lt/accounting)**).

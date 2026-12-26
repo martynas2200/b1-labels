@@ -8,8 +8,8 @@
 // @match             https://www.b1.lt/*
 // @match             https://site.pro/My-Accounting/*
 // @match             https://site.pro/lt/My-Accounting/*
-// @icon              https://b1.lt/favicon.ico
-// @connect           b1.lt
+// @icon              https://site.pro/favicon.ico
+// @connect           site.pro
 // @connect           raw.githubusercontent.com
 // @downloadURL       https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/accounting.user.js
 // @updateURL         https://raw.githubusercontent.com/martynas2200/b1-labels/main/dist/accounting.user.js
@@ -152,10 +152,8 @@
         path = '/reference-book/items/search';
         csrfToken;
         headers;
-        turnstileService;
         constructor(notifier) {
             this.notifier = notifier;
-            this.turnstileService = AngularServiceLocator.getService('turnstileService');
             const csrfTokenElement = document.querySelector('meta[name="csrf-token"]');
             this.csrfToken = csrfTokenElement != null ? csrfTokenElement.content : '';
             this.headers = {
@@ -202,13 +200,6 @@
                 });
                 if (response.ok) {
                     return await response.json();
-                }
-                else if ('challenge' === response.headers.get('cf-mitigated') ||
-                    response.status === 403) {
-                    if (await this.handleChallenge()) {
-                        console.info('Challenge handled, repeat the request');
-                        return await this.fetchData(method, path, body);
-                    }
                 }
                 else {
                     console.error('Request failed with status:', response.status);
@@ -462,17 +453,6 @@
             };
             const body = this.buildRequestBody(rules, -1);
             return this.fetchData('POST', '/warehouse/light-sale-items/search', body);
-        }
-        async handleChallenge() {
-            try {
-                await this.turnstileService.render();
-                console.info('Turnstile challenge passed!');
-                return true;
-            }
-            catch (error) {
-                console.error('Turnstile challenge failed.', error);
-                return false;
-            }
         }
     }
 

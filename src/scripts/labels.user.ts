@@ -63,10 +63,10 @@ class AdminPrintUserscript {
       void new Promise(resolve => setTimeout(resolve, 200))
       let success = false
       switch (this.currentUrl) {
-        case '/en/reference-book/items':
-        case '/en/warehouse/purchases/edit':
-        case '/reference-book/items':
-        case '/warehouse/purchases/edit':
+        case '/en/My-Accounting/reference-book/items':
+        case '/en/My-Accounting/warehouse/purchases/edit':
+        case '/lt/My-Accounting/reference-book/items':
+        case '/lt/My-Accounting/warehouse/purchases/edit':
           success = await this.addPrintButton()
           // Check after a delay, we could have added the button to the old view
           if (success) {
@@ -77,8 +77,8 @@ class AdminPrintUserscript {
             }, 1000)
           }
           break
-        case '/en/reference-book/items/edit':
-        case '/reference-book/items/edit':
+        case '/en/My-Accounting/reference-book/items/edit':
+        case '/lt/My-Accounting/reference-book/items/edit':
           success = await this.addPrintButton('.btn-ctrl', true)
           break
         default:
@@ -149,16 +149,16 @@ class AdminPrintUserscript {
  async getViewItems (): Promise<Item[]> {
     let items: Item[] = []
     switch (window.location.pathname) {
-      case '/en/reference-book/items':
-      case '/reference-book/items':
+      case '/en/My-Accounting/reference-book/items':
+      case '/lt/My-Accounting/reference-book/items':
         items = this.extractDataFromAngularItemList()
         break
-      case '/en/warehouse/purchases/edit':
-      case '/warehouse/purchases/edit':
+      case '/en/My-Accounting/warehouse/purchases/edit':
+      case '/lt/My-Accounting/warehouse/purchases/edit':
         items = await this.extractDataFromAngularPurchaseView()
         break
-      case '/en/reference-book/items/edit':
-      case '/reference-book/items/edit':
+      case '/en/My-Accounting/reference-book/items/edit':
+      case '/lt/My-Accounting/reference-book/items/edit':
         items = this.extractDataFromAngularItemView()
         break
     }
